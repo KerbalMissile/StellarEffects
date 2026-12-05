@@ -2,7 +2,7 @@ Shader "Hidden/StellarEffects/BlackHole"
 {
     SubShader
     {
-        Cull Off ZWrite Off ZTest LEqual
+        Cull Off ZWrite On ZTest LEqual
         Blend One OneMinusSrcAlpha
 
         Pass
