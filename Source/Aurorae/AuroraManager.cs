@@ -8,7 +8,10 @@ namespace StellarEffects.Auroras
     internal class AuroraManager : MonoBehaviour
     {
         private const string NodeName = "STELLAREFFECTS_AURORA";
-        private const string BundlePath = "GameData/StellarEffects/Shaders/stellareffects.bundle";
+        private static string BundlePath
+        {
+            get { return ShaderBundle.Path; }
+        }
         private const string ShaderName = "Hidden/StellarEffects/Aurora";
         private const string CameraName = "Camera ScaledSpace";
 

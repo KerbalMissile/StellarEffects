@@ -7,7 +7,10 @@ namespace StellarEffects.Evaporation
     [KSPAddon(KSPAddon.Startup.MainMenu, true)]
     internal class EvaporationManager : MonoBehaviour
     {
-        private const string BundlePath = "GameData/StellarEffects/Shaders/stellareffects.bundle";
+        private static string BundlePath
+        {
+            get { return ShaderBundle.Path; }
+        }
         private const string ShaderName = "Hidden/StellarEffects/Evaporation";
         private const string CameraName = "Camera ScaledSpace";
 

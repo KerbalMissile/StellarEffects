@@ -7,7 +7,10 @@ namespace StellarEffects.Comets
     [KSPAddon(KSPAddon.Startup.MainMenu, true)]
     internal class CometManager : MonoBehaviour
     {
-        private const string BundlePath = "GameData/StellarEffects/Shaders/stellareffects.bundle";
+        private static string BundlePath
+        {
+            get { return ShaderBundle.Path; }
+        }
         private const string ShaderName = "Hidden/StellarEffects/Comet";
         private const string CameraName = "Camera ScaledSpace";
 

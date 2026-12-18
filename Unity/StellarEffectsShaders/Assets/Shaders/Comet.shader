@@ -9,7 +9,6 @@ Shader "Hidden/StellarEffects/Comet"
         {
             CGPROGRAM
             #pragma target 5.0
-            #pragma only_renderers d3d11
             #pragma vertex vert
             #pragma fragment frag
 

@@ -7,7 +7,10 @@ namespace StellarEffects.NeutronStars
     [KSPAddon(KSPAddon.Startup.MainMenu, true)]
     internal class NeutronStarManager : MonoBehaviour
     {
-        private const string BundlePath = "GameData/StellarEffects/Shaders/stellareffects.bundle";
+        private static string BundlePath
+        {
+            get { return ShaderBundle.Path; }
+        }
         private const string ShaderName = "Hidden/StellarEffects/NeutronStar";
         private const string CameraName = "Camera ScaledSpace";
 

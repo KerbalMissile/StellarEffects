@@ -8,7 +8,10 @@ namespace StellarEffects.Blackholes
     internal class BlackHoleManager : MonoBehaviour
     {
         private const string NodeName = "STELLAREFFECTS_BLACKHOLE";
-        private const string BundlePath = "GameData/StellarEffects/Shaders/stellareffects.bundle";
+        private static string BundlePath
+        {
+            get { return ShaderBundle.Path; }
+        }
         private const string ShaderName = "Hidden/StellarEffects/BlackHole";
         private const string CameraName = "Camera ScaledSpace";
 

@@ -18,6 +18,8 @@
     <KSPDIR Condition="'$(KSPDIR)' == ''">D:\SteamLibrary\steamapps\common\ModTestingKSP</KSPDIR>
 
     <KSPManaged Condition="Exists('$(KSPDIR)\KSP_x64_Data\Managed')">$(KSPDIR)\KSP_x64_Data\Managed</KSPManaged>
+    <KSPManaged Condition="'$(KSPManaged)' == '' And Exists('$(KSPDIR)/KSP_x64_Data/Managed')">$(KSPDIR)/KSP_x64_Data/Managed</KSPManaged>
+    <KSPManaged Condition="'$(KSPManaged)' == '' And Exists('$(KSPDIR)/KSP_Data/Managed')">$(KSPDIR)/KSP_Data/Managed</KSPManaged>
     <KSPManaged Condition="'$(KSPManaged)' == '' And Exists('$(KSPDIR)/KSP.app/Contents/Resources/Data/Managed')">$(KSPDIR)/KSP.app/Contents/Resources/Data/Managed</KSPManaged>
   </PropertyGroup>
 
@@ -37,7 +39,7 @@
 
   <Target Name="CopyToPlugins" AfterTargets="Build">
     <Copy SourceFiles="$(TargetPath)"
-          DestinationFiles="$(MSBuildProjectDirectory)\..\Plugins\StellarEffects.dll" />
+          DestinationFiles="$(MSBuildProjectDirectory)/../Plugins/StellarEffects.dll" />
   </Target>
 
 </Project>

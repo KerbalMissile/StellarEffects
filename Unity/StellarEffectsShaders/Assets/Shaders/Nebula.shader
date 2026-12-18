@@ -787,7 +787,6 @@ Shader "Hidden/StellarEffects/Nebula"
 
             CGPROGRAM
             #pragma target 5.0
-            #pragma only_renderers d3d11
             #pragma vertex vertLow
             #pragma fragment fragMarch
             ENDCG
@@ -800,7 +799,6 @@ Shader "Hidden/StellarEffects/Nebula"
 
             CGPROGRAM
             #pragma target 5.0
-            #pragma only_renderers d3d11
             #pragma vertex vert
             #pragma fragment fragUp
             ENDCG
@@ -813,7 +811,6 @@ Shader "Hidden/StellarEffects/Nebula"
 
             CGPROGRAM
             #pragma target 5.0
-            #pragma only_renderers d3d11
             #pragma vertex vertBake
             #pragma fragment fragBakeA
             ENDCG
@@ -826,7 +823,6 @@ Shader "Hidden/StellarEffects/Nebula"
 
             CGPROGRAM
             #pragma target 5.0
-            #pragma only_renderers d3d11
             #pragma vertex vertBake
             #pragma fragment fragBakeB
             ENDCG

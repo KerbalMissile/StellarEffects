@@ -7,14 +7,14 @@ out/
 .vs/
 
 # Unity project generated folders
-unity/**/Library/
-unity/**/Temp/
-unity/**/Logs/
-unity/**/UserSettings/
-unity/**/obj/
-unity/**/Build/
-unity/**/*.csproj
-unity/**/*.sln
+Unity/**/Library/
+Unity/**/Temp/
+Unity/**/Logs/
+Unity/**/UserSettings/
+Unity/**/obj/
+Unity/**/Build/
+Unity/**/*.csproj
+Unity/**/*.sln
 
 # Local machine settings (KSP path overrides etc.)
 Directory.Build.local.props

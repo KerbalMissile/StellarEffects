@@ -7,7 +7,10 @@ namespace StellarEffects.Quasars
     [KSPAddon(KSPAddon.Startup.MainMenu, true)]
     internal class QuasarManager : MonoBehaviour
     {
-        private const string BundlePath = "GameData/StellarEffects/Shaders/stellareffects.bundle";
+        private static string BundlePath
+        {
+            get { return ShaderBundle.Path; }
+        }
         private const string ShaderName = "Hidden/StellarEffects/Quasar";
         private const string CameraName = "Camera ScaledSpace";
 
