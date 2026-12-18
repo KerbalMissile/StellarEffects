@@ -32,10 +32,11 @@ namespace StellarEffects.Comets
 
         public CometDefinition Add(string body)
         {
-            CometDefinition existing = comets.Find(c => c.Body == body);
-            if (existing != null) return existing;
+            int index = 0;
+            while (comets.Exists(c => c.Body == body && c.Index == index))
+                index++;
 
-            CometDefinition created = CometDefinition.CreateNew(body);
+            CometDefinition created = CometDefinition.CreateNew(body, index);
             comets.Add(created);
             return created;
         }
@@ -59,7 +60,11 @@ namespace StellarEffects.Comets
             DontDestroyOnLoad(gameObject);
 
             foreach (UrlDir.UrlConfig url in GameDatabase.Instance.GetConfigs(CometDefinition.NodeName))
-                comets.Add(CometDefinition.FromNode(url.config, url.parent != null ? url.parent.fullPath : null));
+            {
+                CometDefinition loaded = CometDefinition.FromNode(url.config, url.parent != null ? url.parent.fullPath : null);
+                loaded.SourceRank = comets.FindAll(c => c.SourcePath == loaded.SourcePath && c.Body == loaded.Body && c.Index == loaded.Index).Count;
+                comets.Add(loaded);
+            }
 
             Debug.Log("[StellarEffects] Loaded " + comets.Count + " comet definition(s).");
 

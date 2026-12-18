@@ -31,7 +31,9 @@ namespace StellarEffects.NeutronStars
         public List<NeutronStarDefinition> Stars;
 
         private readonly List<MaterialPropertyBlock> propertyBlocks = new List<MaterialPropertyBlock>();
-        private readonly Dictionary<NeutronStarDefinition, HiddenBody> hiddenBodies = new Dictionary<NeutronStarDefinition, HiddenBody>();
+        private readonly Dictionary<CelestialBody, HiddenBody> hiddenBodies = new Dictionary<CelestialBody, HiddenBody>();
+        private readonly HashSet<CelestialBody> seenBodies = new HashSet<CelestialBody>();
+        private readonly HashSet<CelestialBody> hideBodies = new HashSet<CelestialBody>();
 
         private Camera viewCamera;
         private Material material;
@@ -81,6 +83,9 @@ namespace StellarEffects.NeutronStars
             double time = Time.unscaledTime;
             int drawn = 0;
 
+            seenBodies.Clear();
+            hideBodies.Clear();
+
             foreach (NeutronStarDefinition star in Stars)
             {
                 CelestialBody body = star.Target;
@@ -88,7 +93,7 @@ namespace StellarEffects.NeutronStars
 
                 if (!star.Draw)
                 {
-                    SetHidden(star, false);
+                    seenBodies.Add(body);
                     continue;
                 }
 
@@ -99,7 +104,7 @@ namespace StellarEffects.NeutronStars
 
                 if (coreBrightness <= 0f && glare <= 0f && beamBrightness <= 0f && fieldBrightness <= 0f)
                 {
-                    SetHidden(star, false);
+                    seenBodies.Add(body);
                     continue;
                 }
 
@@ -112,7 +117,8 @@ namespace StellarEffects.NeutronStars
                 bool visible = toCenter.magnitude > MinDistance * scaledRadius
                     && ScreenRect(toCenter, effectBounds * scaledRadius, view, tanX, tanY, out screenRect);
 
-                SetHidden(star, visible && star.HideBody);
+                seenBodies.Add(body);
+                if (visible && star.HideBody) hideBodies.Add(body);
                 LogStatus(star, toCenter, scaledRadius, visible, time);
 
                 if (!visible) continue;
@@ -156,6 +162,9 @@ namespace StellarEffects.NeutronStars
                 drawn++;
             }
 
+            foreach (CelestialBody seen in seenBodies)
+                SetHidden(seen, hideBodies.Contains(seen));
+
             if (drawn > 0) viewCamera.depthTextureMode |= DepthTextureMode.Depth;
 
             if (!isAttached)
@@ -194,23 +203,26 @@ namespace StellarEffects.NeutronStars
 
         public void Release(NeutronStarDefinition star)
         {
-            SetHidden(star, false);
-            hiddenBodies.Remove(star);
+            if (star.Target != null)
+            {
+                SetHidden(star.Target, false);
+                hiddenBodies.Remove(star.Target);
+            }
         }
 
-        private void SetHidden(NeutronStarDefinition star, bool hide)
+        private void SetHidden(CelestialBody body, bool hide)
         {
-            if (!hiddenBodies.TryGetValue(star, out HiddenBody state))
+            if (!hiddenBodies.TryGetValue(body, out HiddenBody state))
             {
                 state = new HiddenBody();
-                hiddenBodies[star] = state;
+                hiddenBodies[body] = state;
             }
 
             if (hide)
             {
                 if (state.Renderers == null)
                 {
-                    state.Renderers = star.Target.scaledBody.GetComponentsInChildren<Renderer>(true);
+                    state.Renderers = body.scaledBody.GetComponentsInChildren<Renderer>(true);
                     state.WasEnabled = new bool[state.Renderers.Length];
                 }
 

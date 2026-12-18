@@ -114,6 +114,7 @@ namespace StellarEffects.Blackholes
     internal class BlackHoleDefinition
     {
         public string Body = "Sun";
+        public int Index = 0;
         public float HorizonRadius = 0f;
         public float Temperature = 6500f;
         public float Brightness = 3.5f;
@@ -145,13 +146,15 @@ namespace StellarEffects.Blackholes
         public bool Missing;
         public bool Draw = true;
         public string SourcePath;
+        public int SourceRank;
 
         private BlackHoleDefinition baseline;
 
-        public static BlackHoleDefinition CreateNew(string body)
+        public static BlackHoleDefinition CreateNew(string body, int index)
         {
             var definition = new BlackHoleDefinition();
             definition.Body = body;
+            definition.Index = index;
             definition.Commit();
             return definition;
         }
@@ -161,6 +164,7 @@ namespace StellarEffects.Blackholes
             var definition = new BlackHoleDefinition();
 
             node.TryGetValue("body", ref definition.Body);
+            node.TryGetValue("index", ref definition.Index);
             node.TryGetValue("horizonRadius", ref definition.HorizonRadius);
             node.TryGetValue("temperature", ref definition.Temperature);
             node.TryGetValue("brightness", ref definition.Brightness);
@@ -232,6 +236,7 @@ namespace StellarEffects.Blackholes
         public void CopyFrom(BlackHoleDefinition other)
         {
             Body = other.Body;
+            Index = other.Index;
             HorizonRadius = other.HorizonRadius;
             Temperature = other.Temperature;
             Brightness = other.Brightness;
@@ -263,6 +268,7 @@ namespace StellarEffects.Blackholes
         public void WriteTo(ConfigNode node)
         {
             node.SetValue("body", Body, true);
+            node.SetValue("index", Index.ToString(CultureInfo.InvariantCulture), true);
             node.SetValue("horizonRadius", Format(HorizonRadius), true);
             node.SetValue("temperature", Format(Temperature), true);
             node.SetValue("brightness", Format(Brightness), true);

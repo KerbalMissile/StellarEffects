@@ -273,7 +273,7 @@ namespace StellarEffects.UI
             listScroll = GUILayout.BeginScrollView(listScroll, GUILayout.Height(320));
             for (int i = 0; i < holes.Count; i++)
             {
-                bool on = GUILayout.Toggle(selected == i, holes[i].Body, GUI.skin.button);
+                bool on = GUILayout.Toggle(selected == i, holes[i].Index == 0 ? holes[i].Body : holes[i].Body + " #" + (holes[i].Index + 1), GUI.skin.button);
                 if (on && selected != i) Select(i);
             }
             GUILayout.EndScrollView();
@@ -292,7 +292,7 @@ namespace StellarEffects.UI
             listScroll = GUILayout.BeginScrollView(listScroll, GUILayout.Height(320));
             for (int i = 0; i < quasars.Count; i++)
             {
-                bool on = GUILayout.Toggle(selected == i, quasars[i].Body, GUI.skin.button);
+                bool on = GUILayout.Toggle(selected == i, quasars[i].Index == 0 ? quasars[i].Body : quasars[i].Body + " #" + (quasars[i].Index + 1), GUI.skin.button);
                 if (on && selected != i) Select(i);
             }
             GUILayout.EndScrollView();
@@ -330,7 +330,7 @@ namespace StellarEffects.UI
             listScroll = GUILayout.BeginScrollView(listScroll, GUILayout.Height(320));
             for (int i = 0; i < comets.Count; i++)
             {
-                bool on = GUILayout.Toggle(selected == i, comets[i].Body, GUI.skin.button);
+                bool on = GUILayout.Toggle(selected == i, comets[i].Index == 0 ? comets[i].Body : comets[i].Body + " #" + (comets[i].Index + 1), GUI.skin.button);
                 if (on && selected != i) Select(i);
             }
             GUILayout.EndScrollView();
@@ -652,12 +652,6 @@ namespace StellarEffects.UI
             string name = newBody.Trim();
             if (manager == null || name.Length == 0) return;
 
-            if (manager.Comets.Exists(c => c.Body == name))
-            {
-                status = name + " already has a comet.";
-                return;
-            }
-
             if (FlightGlobals.Bodies == null || !FlightGlobals.Bodies.Exists(b => b.bodyName == name))
             {
                 status = "No body named " + name + ".";
@@ -676,19 +670,13 @@ namespace StellarEffects.UI
             string name = newBody.Trim();
             if (manager == null || name.Length == 0) return;
 
-            if (manager.Holes.Exists(h => h.Body == name))
-            {
-                status = name + " already has a black hole.";
-                return;
-            }
-
             if (FlightGlobals.Bodies == null || !FlightGlobals.Bodies.Exists(b => b.bodyName == name))
             {
                 status = "No body named " + name + ".";
                 return;
             }
 
-            manager.Holes.Add(BlackHoleDefinition.CreateNew(name));
+            manager.Add(name);
             Select(manager.Holes.Count - 1);
             newBody = "";
             status = "Added " + name + ". Save to keep it.";
@@ -699,12 +687,6 @@ namespace StellarEffects.UI
             QuasarManager manager = QuasarManager.Instance;
             string name = newBody.Trim();
             if (manager == null || name.Length == 0) return;
-
-            if (manager.Quasars.Exists(h => h.Body == name))
-            {
-                status = name + " already has a quasar.";
-                return;
-            }
 
             if (FlightGlobals.Bodies == null || !FlightGlobals.Bodies.Exists(b => b.bodyName == name))
             {
@@ -970,7 +952,7 @@ namespace StellarEffects.UI
             listScroll = GUILayout.BeginScrollView(listScroll, GUILayout.Height(320));
             for (int i = 0; i < planets.Count; i++)
             {
-                bool on = GUILayout.Toggle(selected == i, planets[i].Body, GUI.skin.button);
+                bool on = GUILayout.Toggle(selected == i, planets[i].Index == 0 ? planets[i].Body : planets[i].Body + " #" + (planets[i].Index + 1), GUI.skin.button);
                 if (on && selected != i) Select(i);
             }
             GUILayout.EndScrollView();
@@ -1052,12 +1034,6 @@ namespace StellarEffects.UI
             EvaporationManager manager = EvaporationManager.Instance;
             string name = newBody.Trim();
             if (manager == null || name.Length == 0) return;
-
-            if (manager.Planets.Exists(p => p.Body == name))
-            {
-                status = name + " already has an evaporation effect.";
-                return;
-            }
 
             if (FlightGlobals.Bodies == null || !FlightGlobals.Bodies.Exists(b => b.bodyName == name))
             {
@@ -1158,7 +1134,7 @@ namespace StellarEffects.UI
             listScroll = GUILayout.BeginScrollView(listScroll, GUILayout.Height(320));
             for (int i = 0; i < stars.Count; i++)
             {
-                bool on = GUILayout.Toggle(selected == i, stars[i].Body, GUI.skin.button);
+                bool on = GUILayout.Toggle(selected == i, stars[i].Index == 0 ? stars[i].Body : stars[i].Body + " #" + (stars[i].Index + 1), GUI.skin.button);
                 if (on && selected != i) Select(i);
             }
             GUILayout.EndScrollView();
@@ -1229,12 +1205,6 @@ namespace StellarEffects.UI
             NeutronStarManager manager = NeutronStarManager.Instance;
             string name = newBody.Trim();
             if (manager == null || name.Length == 0) return;
-
-            if (manager.Stars.Exists(s => s.Body == name))
-            {
-                status = name + " already has a neutron star.";
-                return;
-            }
 
             if (FlightGlobals.Bodies == null || !FlightGlobals.Bodies.Exists(b => b.bodyName == name))
             {
@@ -1335,7 +1305,7 @@ namespace StellarEffects.UI
             listScroll = GUILayout.BeginScrollView(listScroll, GUILayout.Height(320));
             for (int i = 0; i < auroras.Count; i++)
             {
-                bool on = GUILayout.Toggle(selected == i, auroras[i].Body, GUI.skin.button);
+                bool on = GUILayout.Toggle(selected == i, auroras[i].Index == 0 ? auroras[i].Body : auroras[i].Body + " #" + (auroras[i].Index + 1), GUI.skin.button);
                 if (on && selected != i) Select(i);
             }
             GUILayout.EndScrollView();
@@ -1395,12 +1365,6 @@ namespace StellarEffects.UI
             AuroraManager manager = AuroraManager.Instance;
             string name = newBody.Trim();
             if (manager == null || name.Length == 0) return;
-
-            if (manager.Auroras.Exists(a => a.Body == name))
-            {
-                status = name + " already has an aurora.";
-                return;
-            }
 
             if (FlightGlobals.Bodies == null || !FlightGlobals.Bodies.Exists(b => b.bodyName == name))
             {

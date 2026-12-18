@@ -32,10 +32,11 @@ namespace StellarEffects.Quasars
 
         public QuasarDefinition Add(string body)
         {
-            QuasarDefinition existing = quasars.Find(q => q.Body == body);
-            if (existing != null) return existing;
+            int index = 0;
+            while (quasars.Exists(q => q.Body == body && q.Index == index))
+                index++;
 
-            QuasarDefinition created = QuasarDefinition.CreateNew(body);
+            QuasarDefinition created = QuasarDefinition.CreateNew(body, index);
             quasars.Add(created);
             return created;
         }
@@ -59,7 +60,11 @@ namespace StellarEffects.Quasars
             DontDestroyOnLoad(gameObject);
 
             foreach (UrlDir.UrlConfig url in GameDatabase.Instance.GetConfigs(QuasarDefinition.NodeName))
-                quasars.Add(QuasarDefinition.FromNode(url.config, url.parent != null ? url.parent.fullPath : null));
+            {
+                QuasarDefinition loaded = QuasarDefinition.FromNode(url.config, url.parent != null ? url.parent.fullPath : null);
+                loaded.SourceRank = quasars.FindAll(q => q.SourcePath == loaded.SourcePath && q.Body == loaded.Body && q.Index == loaded.Index).Count;
+                quasars.Add(loaded);
+            }
 
             Debug.Log("[StellarEffects] Loaded " + quasars.Count + " quasar definition(s).");
 

@@ -29,6 +29,7 @@ namespace StellarEffects.Auroras
     internal class AuroraDefinition
     {
         public string Body = "Kerbin";
+        public int Index = 0;
         public float Radius = 0f;
         public float Brightness = 1.5f;
         public float Latitude = 68f;
@@ -52,13 +53,15 @@ namespace StellarEffects.Auroras
         public bool Missing;
         public bool Draw = true;
         public string SourcePath;
+        public int SourceRank;
 
         private AuroraDefinition baseline;
 
-        public static AuroraDefinition CreateNew(string body)
+        public static AuroraDefinition CreateNew(string body, int index)
         {
             var definition = new AuroraDefinition();
             definition.Body = body;
+            definition.Index = index;
             definition.Commit();
             return definition;
         }
@@ -68,6 +71,7 @@ namespace StellarEffects.Auroras
             var definition = new AuroraDefinition();
 
             node.TryGetValue("body", ref definition.Body);
+            node.TryGetValue("index", ref definition.Index);
             node.TryGetValue("radius", ref definition.Radius);
             node.TryGetValue("brightness", ref definition.Brightness);
             node.TryGetValue("latitude", ref definition.Latitude);
@@ -141,6 +145,7 @@ namespace StellarEffects.Auroras
         public void CopyFrom(AuroraDefinition other)
         {
             Body = other.Body;
+            Index = other.Index;
             Radius = other.Radius;
             Brightness = other.Brightness;
             Latitude = other.Latitude;
@@ -164,6 +169,7 @@ namespace StellarEffects.Auroras
         public void WriteTo(ConfigNode node)
         {
             node.SetValue("body", Body, true);
+            node.SetValue("index", Index.ToString(CultureInfo.InvariantCulture), true);
             node.SetValue("radius", Format(Radius), true);
             node.SetValue("brightness", Format(Brightness), true);
             node.SetValue("latitude", Format(Latitude), true);

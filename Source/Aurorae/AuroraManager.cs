@@ -31,9 +31,15 @@ namespace StellarEffects.Auroras
             get { return shader != null; }
         }
 
-        public void Add(string body)
+        public AuroraDefinition Add(string body)
         {
-            auroras.Add(AuroraDefinition.CreateNew(body));
+            int index = 0;
+            while (auroras.Exists(a => a.Body == body && a.Index == index))
+                index++;
+
+            AuroraDefinition created = AuroraDefinition.CreateNew(body, index);
+            auroras.Add(created);
+            return created;
         }
 
         public void Remove(AuroraDefinition aurora)
@@ -58,7 +64,11 @@ namespace StellarEffects.Auroras
             }
 
             foreach (UrlDir.UrlConfig url in GameDatabase.Instance.GetConfigs(NodeName))
-                auroras.Add(AuroraDefinition.FromNode(url.config, url.parent != null ? url.parent.fullPath : null));
+            {
+                AuroraDefinition loaded = AuroraDefinition.FromNode(url.config, url.parent != null ? url.parent.fullPath : null);
+                loaded.SourceRank = auroras.FindAll(a => a.SourcePath == loaded.SourcePath && a.Body == loaded.Body && a.Index == loaded.Index).Count;
+                auroras.Add(loaded);
+            }
 
             Debug.Log("[StellarEffects] Loaded " + auroras.Count + " aurora definition(s).");
         }

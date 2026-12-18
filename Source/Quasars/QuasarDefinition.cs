@@ -41,6 +41,7 @@ namespace StellarEffects.Quasars
         public const string NodeName = "STELLAREFFECTS_QUASAR";
 
         public string Body = "Sun";
+        public int Index = 0;
         public float Radius = 0f;
         public float CoreBrightness = 4f;
         public float CoreSize = 4f;
@@ -77,13 +78,15 @@ namespace StellarEffects.Quasars
         public bool Missing;
         public bool Draw = true;
         public string SourcePath;
+        public int SourceRank;
 
         private QuasarDefinition baseline;
 
-        public static QuasarDefinition CreateNew(string body)
+        public static QuasarDefinition CreateNew(string body, int index)
         {
             var definition = new QuasarDefinition();
             definition.Body = body;
+            definition.Index = index;
             definition.Commit();
             return definition;
         }
@@ -93,6 +96,7 @@ namespace StellarEffects.Quasars
             var definition = new QuasarDefinition();
 
             node.TryGetValue("body", ref definition.Body);
+            node.TryGetValue("index", ref definition.Index);
             node.TryGetValue("radius", ref definition.Radius);
             node.TryGetValue("coreBrightness", ref definition.CoreBrightness);
             node.TryGetValue("coreSize", ref definition.CoreSize);
@@ -181,6 +185,7 @@ namespace StellarEffects.Quasars
         public void CopyFrom(QuasarDefinition other)
         {
             Body = other.Body;
+            Index = other.Index;
             Radius = other.Radius;
             CoreBrightness = other.CoreBrightness;
             CoreSize = other.CoreSize;
@@ -217,6 +222,7 @@ namespace StellarEffects.Quasars
         public void WriteTo(ConfigNode node)
         {
             node.SetValue("body", Body, true);
+            node.SetValue("index", Index.ToString(CultureInfo.InvariantCulture), true);
             node.SetValue("radius", Format(Radius), true);
             node.SetValue("coreBrightness", Format(CoreBrightness), true);
             node.SetValue("coreSize", Format(CoreSize), true);

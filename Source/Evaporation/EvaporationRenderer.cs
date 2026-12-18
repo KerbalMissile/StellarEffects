@@ -28,7 +28,9 @@ namespace StellarEffects.Evaporation
         public List<EvaporationDefinition> Planets;
 
         private readonly List<MaterialPropertyBlock> propertyBlocks = new List<MaterialPropertyBlock>();
-        private readonly Dictionary<EvaporationDefinition, HiddenBody> hiddenBodies = new Dictionary<EvaporationDefinition, HiddenBody>();
+        private readonly Dictionary<CelestialBody, HiddenBody> hiddenBodies = new Dictionary<CelestialBody, HiddenBody>();
+        private readonly HashSet<CelestialBody> seenBodies = new HashSet<CelestialBody>();
+        private readonly HashSet<CelestialBody> hideBodies = new HashSet<CelestialBody>();
 
         private Camera viewCamera;
         private Material material;
@@ -78,6 +80,9 @@ namespace StellarEffects.Evaporation
             double time = Time.unscaledTime;
             int drawn = 0;
 
+            seenBodies.Clear();
+            hideBodies.Clear();
+
             foreach (EvaporationDefinition planet in Planets)
             {
                 CelestialBody body = planet.Target;
@@ -85,7 +90,7 @@ namespace StellarEffects.Evaporation
 
                 if (!planet.Draw)
                 {
-                    SetHidden(planet, false);
+                    seenBodies.Add(body);
                     continue;
                 }
 
@@ -94,7 +99,7 @@ namespace StellarEffects.Evaporation
 
                 if (planet.Brightness <= 0f || (!comaOn && tailBrightness <= 0f))
                 {
-                    SetHidden(planet, false);
+                    seenBodies.Add(body);
                     continue;
                 }
 
@@ -143,7 +148,8 @@ namespace StellarEffects.Evaporation
                 bool visible = toCenter.magnitude > MinDistance * scaledRadius
                     && ScreenRect(toCenter, effectBounds * scaledRadius, view, tanX, tanY, out screenRect);
 
-                SetHidden(planet, visible && planet.HideBody);
+                seenBodies.Add(body);
+                if (visible && planet.HideBody) hideBodies.Add(body);
                 LogStatus(planet, toCenter, scaledRadius, visible, time);
 
                 if (!visible) continue;
@@ -173,6 +179,9 @@ namespace StellarEffects.Evaporation
                 commandBuffer.DrawProcedural(Matrix4x4.identity, material, 0, MeshTopology.Triangles, 6, 1, block);
                 drawn++;
             }
+
+            foreach (CelestialBody seen in seenBodies)
+                SetHidden(seen, hideBodies.Contains(seen));
 
             if (drawn > 0) viewCamera.depthTextureMode |= DepthTextureMode.Depth;
 
@@ -207,23 +216,26 @@ namespace StellarEffects.Evaporation
 
         public void Release(EvaporationDefinition planet)
         {
-            SetHidden(planet, false);
-            hiddenBodies.Remove(planet);
+            if (planet.Target != null)
+            {
+                SetHidden(planet.Target, false);
+                hiddenBodies.Remove(planet.Target);
+            }
         }
 
-        private void SetHidden(EvaporationDefinition planet, bool hide)
+        private void SetHidden(CelestialBody body, bool hide)
         {
-            if (!hiddenBodies.TryGetValue(planet, out HiddenBody state))
+            if (!hiddenBodies.TryGetValue(body, out HiddenBody state))
             {
                 state = new HiddenBody();
-                hiddenBodies[planet] = state;
+                hiddenBodies[body] = state;
             }
 
             if (hide)
             {
                 if (state.Renderers == null)
                 {
-                    state.Renderers = planet.Target.scaledBody.GetComponentsInChildren<Renderer>(true);
+                    state.Renderers = body.scaledBody.GetComponentsInChildren<Renderer>(true);
                     state.WasEnabled = new bool[state.Renderers.Length];
                 }
 

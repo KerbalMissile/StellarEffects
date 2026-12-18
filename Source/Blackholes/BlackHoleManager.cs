@@ -26,6 +26,17 @@ namespace StellarEffects.Blackholes
             get { return holes; }
         }
 
+        public BlackHoleDefinition Add(string body)
+        {
+            int index = 0;
+            while (holes.Exists(h => h.Body == body && h.Index == index))
+                index++;
+
+            BlackHoleDefinition created = BlackHoleDefinition.CreateNew(body, index);
+            holes.Add(created);
+            return created;
+        }
+
         public void Remove(BlackHoleDefinition hole)
         {
             holes.Remove(hole);
@@ -54,7 +65,11 @@ namespace StellarEffects.Blackholes
             Debug.Log("[StellarEffects] Shader loaded, supported=" + shader.isSupported);
 
             foreach (UrlDir.UrlConfig url in GameDatabase.Instance.GetConfigs(NodeName))
-                holes.Add(BlackHoleDefinition.FromNode(url.config, url.parent != null ? url.parent.fullPath : null));
+            {
+                BlackHoleDefinition loaded = BlackHoleDefinition.FromNode(url.config, url.parent != null ? url.parent.fullPath : null);
+                loaded.SourceRank = holes.FindAll(h => h.SourcePath == loaded.SourcePath && h.Body == loaded.Body && h.Index == loaded.Index).Count;
+                holes.Add(loaded);
+            }
 
             Debug.Log("[StellarEffects] Loaded " + holes.Count + " black hole definition(s).");
         }

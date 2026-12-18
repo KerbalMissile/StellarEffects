@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using UnityEngine;
 
@@ -12,14 +13,14 @@ namespace StellarEffects.Comets
         {
             string path = comet.SourcePath;
             if (string.IsNullOrEmpty(path))
-                path = Path.Combine(Path.Combine(KSPUtil.ApplicationRootPath, ConfigFolder), FileName(comet.Body));
+                path = Path.Combine(Path.Combine(KSPUtil.ApplicationRootPath, ConfigFolder), FileName(comet.Body, comet.Index));
 
             Directory.CreateDirectory(Path.GetDirectoryName(path));
 
             ConfigNode root = File.Exists(path) ? ConfigNode.Load(path) : null;
             if (root == null) root = new ConfigNode();
 
-            ConfigNode node = FindNode(root, comet.Body);
+            ConfigNode node = FindNode(root, comet);
             if (node == null)
             {
                 node = root.AddNode(CometDefinition.NodeName);
@@ -47,8 +48,12 @@ namespace StellarEffects.Comets
             ConfigNode root = ConfigNode.Load(path);
             if (root == null) return;
 
-            foreach (ConfigNode candidate in FindNodes(root, comet.Body))
-                root.RemoveNode(candidate);
+            ConfigNode target = FindNode(root, comet);
+            if (target != null)
+            {
+                root.RemoveNode(target);
+                ShiftRanks(comet, path);
+            }
 
             if (root.CountNodes == 0 && root.CountValues == 0)
                 File.Delete(path);
@@ -58,20 +63,34 @@ namespace StellarEffects.Comets
             comet.SourcePath = null;
         }
 
-        private static ConfigNode FindNode(ConfigNode root, string body)
+        private static ConfigNode FindNode(ConfigNode root, CometDefinition comet)
         {
-            List<ConfigNode> matches = FindNodes(root, body);
-            return matches.Count > 0 ? matches[0] : null;
+            List<ConfigNode> matches = FindNodes(root, comet.Body, comet.Index);
+            if (matches.Count == 0) return null;
+
+            return matches[Mathf.Clamp(comet.SourceRank, 0, matches.Count - 1)];
         }
 
-        private static List<ConfigNode> FindNodes(ConfigNode root, string body)
+        private static void ShiftRanks(CometDefinition removed, string path)
+        {
+            CometManager manager = CometManager.Instance;
+            if (manager == null) return;
+
+            foreach (CometDefinition other in manager.Comets)
+            {
+                if (other != removed && other.SourcePath == path && other.Body == removed.Body && other.Index == removed.Index && other.SourceRank > removed.SourceRank)
+                    other.SourceRank--;
+            }
+        }
+
+        private static List<ConfigNode> FindNodes(ConfigNode root, string body, int index)
         {
             var matches = new List<ConfigNode>();
 
             for (int i = 0; i < root.nodes.Count; i++)
             {
                 ConfigNode candidate = root.nodes[i];
-                if (BaseName(candidate.name) == CometDefinition.NodeName && MatchesBody(candidate, body))
+                if (BaseName(candidate.name) == CometDefinition.NodeName && MatchesBody(candidate, body, index))
                     matches.Add(candidate);
             }
 
@@ -86,8 +105,10 @@ namespace StellarEffects.Comets
             return name.Trim().TrimStart('@', '%');
         }
 
-        private static bool MatchesBody(ConfigNode candidate, string body)
+        private static bool MatchesBody(ConfigNode candidate, string body, int index)
         {
+            if (NodeIndex(candidate) != index) return false;
+
             string value = candidate.GetValue("body") ?? candidate.GetValue("@body") ?? candidate.GetValue("%body");
             if (value != null) return value.Trim() == body;
 
@@ -98,6 +119,16 @@ namespace StellarEffects.Comets
 
             int close = name.IndexOf(']', open);
             return close > open && name.Substring(open + 1, close - open - 1).Trim() == body;
+        }
+
+        private static int NodeIndex(ConfigNode candidate)
+        {
+            string value = candidate.GetValue("index") ?? candidate.GetValue("@index") ?? candidate.GetValue("%index");
+
+            int parsed;
+            if (value != null && int.TryParse(value.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out parsed)) return parsed;
+
+            return 0;
         }
 
         private static void Merge(ConfigNode target, ConfigNode source)
@@ -144,12 +175,12 @@ namespace StellarEffects.Comets
             return null;
         }
 
-        private static string FileName(string body)
+        private static string FileName(string body, int index)
         {
             foreach (char c in Path.GetInvalidFileNameChars())
                 body = body.Replace(c, '_');
 
-            return body + "_Comet.cfg";
+            return index == 0 ? body + "_Comet.cfg" : body + "_Comet_" + (index + 1) + ".cfg";
         }
     }
 }

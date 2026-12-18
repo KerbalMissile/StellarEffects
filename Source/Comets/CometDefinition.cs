@@ -162,6 +162,7 @@ namespace StellarEffects.Comets
         public const string NodeName = "STELLAREFFECTS_COMET";
 
         public string Body = "Sun";
+        public int Index = 0;
         public float Radius = 0f;
         public float Brightness = 1.2f;
         public float ComaSize = 1.4f;
@@ -180,13 +181,15 @@ namespace StellarEffects.Comets
         public bool Missing;
         public bool Draw = true;
         public string SourcePath;
+        public int SourceRank;
 
         private CometDefinition baseline;
 
-        public static CometDefinition CreateNew(string body)
+        public static CometDefinition CreateNew(string body, int index)
         {
             var definition = new CometDefinition();
             definition.Body = body;
+            definition.Index = index;
             definition.Commit();
             return definition;
         }
@@ -196,6 +199,7 @@ namespace StellarEffects.Comets
             var definition = new CometDefinition();
 
             node.TryGetValue("body", ref definition.Body);
+            node.TryGetValue("index", ref definition.Index);
             node.TryGetValue("radius", ref definition.Radius);
             node.TryGetValue("brightness", ref definition.Brightness);
             node.TryGetValue("comaSize", ref definition.ComaSize);
@@ -254,6 +258,7 @@ namespace StellarEffects.Comets
         public void CopyFrom(CometDefinition other)
         {
             Body = other.Body;
+            Index = other.Index;
             Radius = other.Radius;
             Brightness = other.Brightness;
             ComaSize = other.ComaSize;
@@ -273,6 +278,7 @@ namespace StellarEffects.Comets
         public void WriteTo(ConfigNode node)
         {
             node.SetValue("body", Body, true);
+            node.SetValue("index", Index.ToString(CultureInfo.InvariantCulture), true);
             node.SetValue("radius", Format(Radius), true);
             node.SetValue("brightness", Format(Brightness), true);
             node.SetValue("comaSize", Format(ComaSize), true);

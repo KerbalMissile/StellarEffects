@@ -32,10 +32,11 @@ namespace StellarEffects.Evaporation
 
         public EvaporationDefinition Add(string body)
         {
-            EvaporationDefinition existing = planets.Find(p => p.Body == body);
-            if (existing != null) return existing;
+            int index = 0;
+            while (planets.Exists(p => p.Body == body && p.Index == index))
+                index++;
 
-            EvaporationDefinition created = EvaporationDefinition.CreateNew(body);
+            EvaporationDefinition created = EvaporationDefinition.CreateNew(body, index);
             planets.Add(created);
             return created;
         }
@@ -59,7 +60,11 @@ namespace StellarEffects.Evaporation
             DontDestroyOnLoad(gameObject);
 
             foreach (UrlDir.UrlConfig url in GameDatabase.Instance.GetConfigs(EvaporationDefinition.NodeName))
-                planets.Add(EvaporationDefinition.FromNode(url.config, url.parent != null ? url.parent.fullPath : null));
+            {
+                EvaporationDefinition loaded = EvaporationDefinition.FromNode(url.config, url.parent != null ? url.parent.fullPath : null);
+                loaded.SourceRank = planets.FindAll(p => p.SourcePath == loaded.SourcePath && p.Body == loaded.Body && p.Index == loaded.Index).Count;
+                planets.Add(loaded);
+            }
 
             Debug.Log("[StellarEffects] Loaded " + planets.Count + " evaporating planet definition(s).");
 

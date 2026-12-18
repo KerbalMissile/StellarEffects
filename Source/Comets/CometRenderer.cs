@@ -30,7 +30,9 @@ namespace StellarEffects.Comets
         public List<CometDefinition> Comets;
 
         private readonly List<MaterialPropertyBlock> propertyBlocks = new List<MaterialPropertyBlock>();
-        private readonly Dictionary<CometDefinition, HiddenBody> hiddenBodies = new Dictionary<CometDefinition, HiddenBody>();
+        private readonly Dictionary<CelestialBody, HiddenBody> hiddenBodies = new Dictionary<CelestialBody, HiddenBody>();
+        private readonly HashSet<CelestialBody> seenBodies = new HashSet<CelestialBody>();
+        private readonly HashSet<CelestialBody> hideBodies = new HashSet<CelestialBody>();
 
         private Camera viewCamera;
         private Material material;
@@ -80,6 +82,9 @@ namespace StellarEffects.Comets
             double time = Time.unscaledTime;
             int drawn = 0;
 
+            seenBodies.Clear();
+            hideBodies.Clear();
+
             CelestialBody sun = Planetarium.fetch != null ? Planetarium.fetch.Sun : null;
 
             foreach (CometDefinition comet in Comets)
@@ -89,7 +94,7 @@ namespace StellarEffects.Comets
 
                 if (!comet.Draw)
                 {
-                    SetHidden(comet, false);
+                    seenBodies.Add(body);
                     continue;
                 }
 
@@ -99,7 +104,7 @@ namespace StellarEffects.Comets
 
                 if (!comaOn && ionBrightness <= 0f && dustBrightness <= 0f)
                 {
-                    SetHidden(comet, false);
+                    seenBodies.Add(body);
                     continue;
                 }
 
@@ -129,7 +134,8 @@ namespace StellarEffects.Comets
                 bool visible = toCenter.magnitude > 0.99f * scaledRadius
                     && ScreenRect(toCenter, effectBounds * scaledRadius, view, tanX, tanY, out screenRect);
 
-                SetHidden(comet, visible && comet.HideBody);
+                seenBodies.Add(body);
+                if (visible && comet.HideBody) hideBodies.Add(body);
                 LogStatus(comet, toCenter, scaledRadius, visible, time);
 
                 if (!visible) continue;
@@ -161,6 +167,9 @@ namespace StellarEffects.Comets
                 commandBuffer.DrawProcedural(Matrix4x4.identity, material, 0, MeshTopology.Triangles, 6, 1, block);
                 drawn++;
             }
+
+            foreach (CelestialBody seen in seenBodies)
+                SetHidden(seen, hideBodies.Contains(seen));
 
             if (drawn > 0) viewCamera.depthTextureMode |= DepthTextureMode.Depth;
 
@@ -198,23 +207,26 @@ namespace StellarEffects.Comets
 
         public void Release(CometDefinition comet)
         {
-            SetHidden(comet, false);
-            hiddenBodies.Remove(comet);
+            if (comet.Target != null)
+            {
+                SetHidden(comet.Target, false);
+                hiddenBodies.Remove(comet.Target);
+            }
         }
 
-        private void SetHidden(CometDefinition comet, bool hide)
+        private void SetHidden(CelestialBody body, bool hide)
         {
-            if (!hiddenBodies.TryGetValue(comet, out HiddenBody state))
+            if (!hiddenBodies.TryGetValue(body, out HiddenBody state))
             {
                 state = new HiddenBody();
-                hiddenBodies[comet] = state;
+                hiddenBodies[body] = state;
             }
 
             if (hide)
             {
                 if (state.Renderers == null)
                 {
-                    state.Renderers = comet.Target.scaledBody.GetComponentsInChildren<Renderer>(true);
+                    state.Renderers = body.scaledBody.GetComponentsInChildren<Renderer>(true);
                     state.WasEnabled = new bool[state.Renderers.Length];
                 }
 

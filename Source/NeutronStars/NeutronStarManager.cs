@@ -32,10 +32,11 @@ namespace StellarEffects.NeutronStars
 
         public NeutronStarDefinition Add(string body)
         {
-            NeutronStarDefinition existing = stars.Find(p => p.Body == body);
-            if (existing != null) return existing;
+            int index = 0;
+            while (stars.Exists(p => p.Body == body && p.Index == index))
+                index++;
 
-            NeutronStarDefinition created = NeutronStarDefinition.CreateNew(body);
+            NeutronStarDefinition created = NeutronStarDefinition.CreateNew(body, index);
             stars.Add(created);
             return created;
         }
@@ -59,7 +60,11 @@ namespace StellarEffects.NeutronStars
             DontDestroyOnLoad(gameObject);
 
             foreach (UrlDir.UrlConfig url in GameDatabase.Instance.GetConfigs(NeutronStarDefinition.NodeName))
-                stars.Add(NeutronStarDefinition.FromNode(url.config, url.parent != null ? url.parent.fullPath : null));
+            {
+                NeutronStarDefinition loaded = NeutronStarDefinition.FromNode(url.config, url.parent != null ? url.parent.fullPath : null);
+                loaded.SourceRank = stars.FindAll(p => p.SourcePath == loaded.SourcePath && p.Body == loaded.Body && p.Index == loaded.Index).Count;
+                stars.Add(loaded);
+            }
 
             Debug.Log("[StellarEffects] Loaded " + stars.Count + " neutron star definition(s).");
 

@@ -27,7 +27,9 @@ namespace StellarEffects.Blackholes
         public List<BlackHoleDefinition> Holes;
 
         private readonly List<MaterialPropertyBlock> propertyBlocks = new List<MaterialPropertyBlock>();
-        private readonly Dictionary<BlackHoleDefinition, HiddenBody> hiddenBodies = new Dictionary<BlackHoleDefinition, HiddenBody>();
+        private readonly Dictionary<CelestialBody, HiddenBody> hiddenBodies = new Dictionary<CelestialBody, HiddenBody>();
+        private readonly HashSet<CelestialBody> seenBodies = new HashSet<CelestialBody>();
+        private readonly HashSet<CelestialBody> hideBodies = new HashSet<CelestialBody>();
         private readonly List<Renderer> scan = new List<Renderer>();
 
         private Camera viewCamera;
@@ -79,6 +81,9 @@ namespace StellarEffects.Blackholes
             double time = Time.unscaledTime;
             int drawn = 0;
 
+            seenBodies.Clear();
+            hideBodies.Clear();
+
             foreach (BlackHoleDefinition hole in Holes)
             {
                 CelestialBody body = hole.Target;
@@ -86,7 +91,7 @@ namespace StellarEffects.Blackholes
 
                 if (!hole.Draw)
                 {
-                    SetHidden(hole, false);
+                    seenBodies.Add(body);
                     continue;
                 }
 
@@ -100,7 +105,8 @@ namespace StellarEffects.Blackholes
                 bool visible = toCenter.magnitude > MinDistance * horizonRadius
                     && ScreenRect(toCenter, effectBounds * horizonRadius, view, tanX, tanY, out screenRect);
 
-                SetHidden(hole, visible && hole.HideBody);
+                seenBodies.Add(body);
+                if (visible && hole.HideBody) hideBodies.Add(body);
                 LogStatus(hole, toCenter, horizonRadius, visible, time);
 
                 if (!visible) continue;
@@ -133,6 +139,9 @@ namespace StellarEffects.Blackholes
                 drawn++;
             }
 
+            foreach (CelestialBody seen in seenBodies)
+                SetHidden(seen, hideBodies.Contains(seen));
+
             if (drawn > 0) viewCamera.depthTextureMode |= DepthTextureMode.Depth;
 
             if (!isAttached)
@@ -164,21 +173,24 @@ namespace StellarEffects.Blackholes
 
         public void Release(BlackHoleDefinition hole)
         {
-            SetHidden(hole, false);
-            hiddenBodies.Remove(hole);
+            if (hole.Target != null)
+            {
+                SetHidden(hole.Target, false);
+                hiddenBodies.Remove(hole.Target);
+            }
         }
 
-        private void SetHidden(BlackHoleDefinition hole, bool hide)
+        private void SetHidden(CelestialBody body, bool hide)
         {
-            if (!hiddenBodies.TryGetValue(hole, out HiddenBody state))
+            if (!hiddenBodies.TryGetValue(body, out HiddenBody state))
             {
                 state = new HiddenBody();
-                hiddenBodies[hole] = state;
+                hiddenBodies[body] = state;
             }
 
             if (hide)
             {
-                hole.Target.scaledBody.GetComponentsInChildren(true, scan);
+                body.scaledBody.GetComponentsInChildren(true, scan);
                 for (int i = 0; i < scan.Count; i++)
                 {
                     Renderer found = scan[i];

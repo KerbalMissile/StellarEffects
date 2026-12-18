@@ -29,7 +29,9 @@ namespace StellarEffects.Quasars
         public List<QuasarDefinition> Quasars;
 
         private readonly List<MaterialPropertyBlock> propertyBlocks = new List<MaterialPropertyBlock>();
-        private readonly Dictionary<QuasarDefinition, HiddenBody> hiddenBodies = new Dictionary<QuasarDefinition, HiddenBody>();
+        private readonly Dictionary<CelestialBody, HiddenBody> hiddenBodies = new Dictionary<CelestialBody, HiddenBody>();
+        private readonly HashSet<CelestialBody> seenBodies = new HashSet<CelestialBody>();
+        private readonly HashSet<CelestialBody> hideBodies = new HashSet<CelestialBody>();
 
         private Camera viewCamera;
         private Material material;
@@ -79,6 +81,9 @@ namespace StellarEffects.Quasars
             double time = Time.unscaledTime;
             int drawn = 0;
 
+            seenBodies.Clear();
+            hideBodies.Clear();
+
             foreach (QuasarDefinition quasar in Quasars)
             {
                 CelestialBody body = quasar.Target;
@@ -86,7 +91,7 @@ namespace StellarEffects.Quasars
 
                 if (!quasar.Draw)
                 {
-                    SetHidden(quasar, false);
+                    seenBodies.Add(body);
                     continue;
                 }
 
@@ -98,7 +103,7 @@ namespace StellarEffects.Quasars
 
                 if (coreBrightness <= 0f && glare <= 0f && torusDensity <= 0f && jetBrightness <= 0f)
                 {
-                    SetHidden(quasar, false);
+                    seenBodies.Add(body);
                     continue;
                 }
 
@@ -111,7 +116,8 @@ namespace StellarEffects.Quasars
                 bool visible = toCenter.magnitude > MinDistance * scaledRadius
                     && ScreenRect(toCenter, effectBounds * scaledRadius, view, tanX, tanY, out screenRect);
 
-                SetHidden(quasar, visible && quasar.HideBody);
+                seenBodies.Add(body);
+                if (visible && quasar.HideBody) hideBodies.Add(body);
                 LogStatus(quasar, toCenter, scaledRadius, visible, time);
 
                 if (!visible) continue;
@@ -147,6 +153,9 @@ namespace StellarEffects.Quasars
                 commandBuffer.DrawProcedural(Matrix4x4.identity, material, 0, MeshTopology.Triangles, 6, 1, block);
                 drawn++;
             }
+
+            foreach (CelestialBody seen in seenBodies)
+                SetHidden(seen, hideBodies.Contains(seen));
 
             if (drawn > 0) viewCamera.depthTextureMode |= DepthTextureMode.Depth;
 
@@ -192,23 +201,26 @@ namespace StellarEffects.Quasars
 
         public void Release(QuasarDefinition quasar)
         {
-            SetHidden(quasar, false);
-            hiddenBodies.Remove(quasar);
+            if (quasar.Target != null)
+            {
+                SetHidden(quasar.Target, false);
+                hiddenBodies.Remove(quasar.Target);
+            }
         }
 
-        private void SetHidden(QuasarDefinition quasar, bool hide)
+        private void SetHidden(CelestialBody body, bool hide)
         {
-            if (!hiddenBodies.TryGetValue(quasar, out HiddenBody state))
+            if (!hiddenBodies.TryGetValue(body, out HiddenBody state))
             {
                 state = new HiddenBody();
-                hiddenBodies[quasar] = state;
+                hiddenBodies[body] = state;
             }
 
             if (hide)
             {
                 if (state.Renderers == null)
                 {
-                    state.Renderers = quasar.Target.scaledBody.GetComponentsInChildren<Renderer>(true);
+                    state.Renderers = body.scaledBody.GetComponentsInChildren<Renderer>(true);
                     state.WasEnabled = new bool[state.Renderers.Length];
                 }
 

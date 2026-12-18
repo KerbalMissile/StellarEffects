@@ -33,6 +33,7 @@ namespace StellarEffects.NeutronStars
         public const string NodeName = "STELLAREFFECTS_NEUTRONSTAR";
 
         public string Body = "Sun";
+        public int Index = 0;
         public float Radius = 0f;
         public float CoreBrightness = 6f;
         public Vector3 CoreColor = new Vector3(0.7f, 0.85f, 1f);
@@ -63,13 +64,15 @@ namespace StellarEffects.NeutronStars
         public bool Missing;
         public bool Draw = true;
         public string SourcePath;
+        public int SourceRank;
 
         private NeutronStarDefinition baseline;
 
-        public static NeutronStarDefinition CreateNew(string body)
+        public static NeutronStarDefinition CreateNew(string body, int index)
         {
             var definition = new NeutronStarDefinition();
             definition.Body = body;
+            definition.Index = index;
             definition.Commit();
             return definition;
         }
@@ -79,6 +82,7 @@ namespace StellarEffects.NeutronStars
             var definition = new NeutronStarDefinition();
 
             node.TryGetValue("body", ref definition.Body);
+            node.TryGetValue("index", ref definition.Index);
             node.TryGetValue("radius", ref definition.Radius);
             node.TryGetValue("coreBrightness", ref definition.CoreBrightness);
             node.TryGetValue("coreColor", ref definition.CoreColor);
@@ -156,6 +160,7 @@ namespace StellarEffects.NeutronStars
         public void CopyFrom(NeutronStarDefinition other)
         {
             Body = other.Body;
+            Index = other.Index;
             Radius = other.Radius;
             CoreBrightness = other.CoreBrightness;
             CoreColor = other.CoreColor;
@@ -186,6 +191,7 @@ namespace StellarEffects.NeutronStars
         public void WriteTo(ConfigNode node)
         {
             node.SetValue("body", Body, true);
+            node.SetValue("index", Index.ToString(CultureInfo.InvariantCulture), true);
             node.SetValue("radius", Format(Radius), true);
             node.SetValue("coreBrightness", Format(CoreBrightness), true);
             node.SetValue("coreColor", FormatColor(CoreColor), true);
