@@ -1161,9 +1161,11 @@ namespace StellarEffects.UI
 
             s.Draw = GUILayout.Toggle(s.Draw, "draw");
             s.Radius = Row("radius", s.Radius, 0f, 1e9f, false);
+            s.CoreOn = GUILayout.Toggle(s.CoreOn, "core");
             s.CoreBrightness = Row("coreBrightness", s.CoreBrightness, 0f, 30f, 0f, NeutronStarLimits.CoreBrightnessMax);
             s.CoreColor = ColorRow("coreColor", s.CoreColor);
             s.PolarCap = Row("polarCap", s.PolarCap, 0f, 20f, 0f, NeutronStarLimits.PolarCapMax);
+            s.GlareOn = GUILayout.Toggle(s.GlareOn, "glare");
             s.Glare = Row("glare", s.Glare, 0f, 10f, 0f, NeutronStarLimits.GlareMax);
             s.GlareSize = Row("glareSize", s.GlareSize, 2f, 500f, 2f, float.MaxValue, true, true);
             s.SpinRate = Row("spinRate", s.SpinRate, 0f, 20f, 0f, NeutronStarLimits.SpinRateMax);

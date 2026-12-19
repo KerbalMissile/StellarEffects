@@ -35,9 +35,11 @@ namespace StellarEffects.NeutronStars
         public string Body = "Sun";
         public int Index = 0;
         public float Radius = 0f;
+        public bool CoreOn = true;
         public float CoreBrightness = 6f;
         public Vector3 CoreColor = new Vector3(0.7f, 0.85f, 1f);
         public float PolarCap = 2f;
+        public bool GlareOn = true;
         public float Glare = 1.2f;
         public float GlareSize = 25f;
         public float SpinRate = 0.5f;
@@ -84,9 +86,11 @@ namespace StellarEffects.NeutronStars
             node.TryGetValue("body", ref definition.Body);
             node.TryGetValue("index", ref definition.Index);
             node.TryGetValue("radius", ref definition.Radius);
+            node.TryGetValue("coreOn", ref definition.CoreOn);
             node.TryGetValue("coreBrightness", ref definition.CoreBrightness);
             node.TryGetValue("coreColor", ref definition.CoreColor);
             node.TryGetValue("polarCap", ref definition.PolarCap);
+            node.TryGetValue("glareOn", ref definition.GlareOn);
             node.TryGetValue("glare", ref definition.Glare);
             node.TryGetValue("glareSize", ref definition.GlareSize);
             node.TryGetValue("spinRate", ref definition.SpinRate);
@@ -162,9 +166,11 @@ namespace StellarEffects.NeutronStars
             Body = other.Body;
             Index = other.Index;
             Radius = other.Radius;
+            CoreOn = other.CoreOn;
             CoreBrightness = other.CoreBrightness;
             CoreColor = other.CoreColor;
             PolarCap = other.PolarCap;
+            GlareOn = other.GlareOn;
             Glare = other.Glare;
             GlareSize = other.GlareSize;
             SpinRate = other.SpinRate;
@@ -193,9 +199,11 @@ namespace StellarEffects.NeutronStars
             node.SetValue("body", Body, true);
             node.SetValue("index", Index.ToString(CultureInfo.InvariantCulture), true);
             node.SetValue("radius", Format(Radius), true);
+            node.SetValue("coreOn", CoreOn ? "true" : "false", true);
             node.SetValue("coreBrightness", Format(CoreBrightness), true);
             node.SetValue("coreColor", FormatColor(CoreColor), true);
             node.SetValue("polarCap", Format(PolarCap), true);
+            node.SetValue("glareOn", GlareOn ? "true" : "false", true);
             node.SetValue("glare", Format(Glare), true);
             node.SetValue("glareSize", Format(GlareSize), true);
             node.SetValue("spinRate", Format(SpinRate), true);

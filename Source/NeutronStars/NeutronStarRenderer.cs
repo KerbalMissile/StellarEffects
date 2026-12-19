@@ -97,8 +97,8 @@ namespace StellarEffects.NeutronStars
                     continue;
                 }
 
-                float coreBrightness = star.CoreBrightness > 0f ? star.CoreBrightness : 0f;
-                float glare = star.Glare > 0f ? star.Glare : 0f;
+                float coreBrightness = star.CoreOn && star.CoreBrightness > 0f ? star.CoreBrightness : 0f;
+                float glare = star.GlareOn && star.Glare > 0f ? star.Glare : 0f;
                 float beamBrightness = star.BeamBrightness > 0f && star.BeamLength > BeamBase ? star.BeamBrightness : 0f;
                 float fieldBrightness = star.FieldBrightness > 0f && star.FieldExtent > FieldMinShell ? star.FieldBrightness : 0f;
 
